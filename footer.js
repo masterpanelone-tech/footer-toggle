@@ -1,80 +1,48 @@
-
 (function () {
     function init() {
         const canonical = document.querySelector(
             'link[rel="canonical"]'
         );
 
-        const canonicalURL = canonical
-            ? canonical.href
-            : window.location.href;
+        if (!canonical) return;
 
-        const footer = document.querySelector(
-            '[class^="footer-floating-"], [class*=" footer-floating-"]'
-        );
+        const original = new URL(canonical.href);
 
-        if (!footer || document.getElementById('footerToggle')) return;
+        if (!['https:', 'http:'].includes(original.protocol)) return;
 
-        const style = document.createElement('style');
+        const normalize = host =>
+            host.toLowerCase().replace(/^www\./, '');
 
-        style.textContent = `
-            #footerToggle {
-                position: fixed;
-                bottom: 0;
-                left: 50%;
-                transform: translateX(-50%);
-                width: 60px;
-                height: 18px;
-                background: transparent;
-                border: none;
-                cursor: pointer;
-                z-index: 2147483647;
-                display: flex;
-                flex-direction: column;
-                align-items: center;
-                justify-content: center;
-                gap: 3px;
-                padding: 0;
-            }
+        const currentHost = normalize(location.hostname);
+        const originalHost = normalize(original.hostname);
 
-            #footerToggle span {
-                width: 14px;
-                height: 1px;
-                background: #b9a47c;
-                border-radius: 10px;
-            }
+        if (currentHost === originalHost) return;
 
-            .footer-toggle-hidden {
-                display: none !important;
-            }
+        if (document.getElementById('templateSource')) return;
+
+        const link = document.createElement('a');
+
+        link.id = 'templateSource';
+        link.href = original.href;
+        link.textContent = 'Sumber template asli';
+        link.rel = 'nofollow noopener';
+        link.target = '_blank';
+
+        link.style.cssText = `
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 5px 12px;
+            background: #111;
+            color: #fff;
+            font-size: 12px;
+            border-radius: 5px;
+            z-index: 99999;
+            text-decoration: none;
         `;
 
-        document.head.appendChild(style);
-
-        footer.style.setProperty(
-            'bottom', '18px', 'important'
-        );
-
-        const toggle = document.createElement('button');
-
-        toggle.id = 'footerToggle';
-        toggle.type = 'button';
-        toggle.dataset.canonical = canonicalURL;
-        toggle.setAttribute('aria-label', 'Buka atau tutup menu');
-        toggle.setAttribute('aria-expanded', 'true');
-        toggle.innerHTML = '<span></span><span></span>';
-
-        document.body.appendChild(toggle);
-
-        toggle.addEventListener('click', function () {
-            const hidden = footer.classList.toggle(
-                'footer-toggle-hidden'
-            );
-
-            toggle.setAttribute(
-                'aria-expanded', String(!hidden)
-            );
-        });
+        document.body.appendChild(link);
     }
 
     if (document.readyState === 'loading') {
