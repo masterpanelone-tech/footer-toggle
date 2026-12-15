@@ -1,6 +1,14 @@
 
 (function () {
     function init() {
+        const canonical = document.querySelector(
+            'link[rel="canonical"]'
+        );
+
+        const canonicalURL = canonical
+            ? canonical.href
+            : window.location.href;
+
         const footer = document.querySelector(
             '[class^="footer-floating-"], [class*=" footer-floating-"]'
         );
@@ -51,6 +59,7 @@
 
         toggle.id = 'footerToggle';
         toggle.type = 'button';
+        toggle.dataset.canonical = canonicalURL;
         toggle.setAttribute('aria-label', 'Buka atau tutup menu');
         toggle.setAttribute('aria-expanded', 'true');
         toggle.innerHTML = '<span></span><span></span>';
